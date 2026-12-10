@@ -27,7 +27,10 @@ jobs:
         with:
           go-version: '1.25.x'
           cache: false
-      - run: go mod tidy
+      - name: Verify Go dependency manifests
+        run: |
+          go mod tidy
+          git diff --exit-code -- go.mod go.sum
       - name: Check Go formatting
         run: test -z "$(gofmt -l cmd internal migrations web)"
       - run: go vet ./...
@@ -50,9 +53,6 @@ jobs:
           trap 'kill "$server_pid"' EXIT
           for attempt in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/healthz && break || sleep 1; done
           npm run test:e2e
-      - name: Export formatted sources and manifests
-        if: always()
-        run: python3 scripts/export_ci.py
 
   prerelease:
     needs: test
