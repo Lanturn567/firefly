@@ -28,7 +28,27 @@ jobs:
           go-version: '1.25.x'
           cache: false
       - run: go mod tidy
+      - run: gofmt -w cmd internal migrations web
       - run: go vet ./...
       - run: go test -race -count=1 ./...
-      - name: Dependency checksum output
-        run: cat go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - name: Run browser workflow
+        env:
+          DATABASE_URL: postgres://firefly:firefly_local@127.0.0.1:5432/firefly_test?sslmode=disable
+          DEV_MODE: 'true'
+        run: |
+          go run ./cmd/db migrate
+          go run ./cmd/db seed
+          go build -o /tmp/firefly ./cmd/server
+          /tmp/firefly > /tmp/firefly.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          for attempt in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/healthz && break || sleep 1; done
+          npm run test:e2e
+      - name: Export formatted sources and manifests
+        if: always()
+        run: python3 scripts/export_ci.py
