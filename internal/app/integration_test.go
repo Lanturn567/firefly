@@ -4,14 +4,15 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"github.com/Lanturn567/firefly/migrations"
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/Lanturn567/firefly/migrations"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 const alice = "00000000-0000-0000-0000-000000000001"
@@ -45,12 +46,14 @@ func (h harness) req(method, path, actor, tag string, body any) *httptest.Respon
 	h.handler.ServeHTTP(w, req)
 	return w
 }
+
 func (h harness) want(w *httptest.ResponseRecorder, status int) {
 	h.t.Helper()
 	if w.Code != status {
 		h.t.Fatalf("want %d, got %d: %s", status, w.Code, w.Body.String())
 	}
 }
+
 func (h harness) group() string {
 	h.t.Helper()
 	w := h.req("POST", "/api/v1/groups", alice, "", map[string]any{"name": "Dinner"})
@@ -61,9 +64,11 @@ func (h harness) group() string {
 	}
 	return g
 }
+
 func dinner() map[string]any {
 	return map[string]any{"description": "Dinner", "amount_minor": 12000, "occurred_at": "2026-12-10T12:00:00Z", "payers": []Allocation{{alice, 9000}, {bob, 3000}}, "shares": []Allocation{{alice, 4000}, {bob, 4000}, {carol, 4000}}}
 }
+
 func (h harness) balances(g string, want ...string) {
 	h.t.Helper()
 	w := h.req("GET", "/api/v1/groups/"+g+"/balances", alice, "", nil)
@@ -86,6 +91,7 @@ func (h harness) balances(g string, want ...string) {
 		}
 	}
 }
+
 func TestIntegration(t *testing.T) {
 	url := os.Getenv("TEST_DATABASE_URL")
 	if url == "" {

@@ -5,10 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/gin-gonic/gin"
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"io"
 	"log"
 	"net"
@@ -16,6 +12,11 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type Server struct{ Pool *pgxpool.Pool }
@@ -148,6 +149,7 @@ func (s *Server) Router() *gin.Engine {
 	api.GET("/groups/:g/balances", s.read("balances"))
 	return r
 }
+
 func matches(pattern, path string) bool {
 	a, b := strings.Split(pattern, "/"), strings.Split(path, "/")
 	if len(a) != len(b) {
@@ -160,6 +162,7 @@ func matches(pattern, path string) bool {
 	}
 	return true
 }
+
 func (s *Server) identity(c *gin.Context) {
 	actor := c.GetHeader("X-Dev-User-ID")
 	if !validID(actor) {
@@ -178,6 +181,7 @@ func (s *Server) identity(c *gin.Context) {
 	c.Set("actor", actor)
 	c.Next()
 }
+
 func params(c *gin.Context) error {
 	for _, k := range []string{"g", "u", "id"} {
 		if v := c.Param(k); v != "" && !validID(v) {
@@ -186,11 +190,13 @@ func params(c *gin.Context) error {
 	}
 	return nil
 }
+
 func role(ctx context.Context, tx pgx.Tx, g, actor string) (string, error) {
 	var r string
 	err := tx.QueryRow(ctx, "SELECT role FROM group_memberships WHERE group_id=$1 AND user_id=$2 AND status='active'", g, actor).Scan(&r)
 	return r, err
 }
+
 func etag(v int64) string { return fmt.Sprintf(`"%d"`, v) }
 func precondition(c *gin.Context, v int64) error {
 	h := c.GetHeader("If-Match")
@@ -202,6 +208,7 @@ func precondition(c *gin.Context, v int64) error {
 	}
 	return nil
 }
+
 func pageArgs(c *gin.Context) (int, int, error) {
 	limit, offset := 50, 0
 	var err error
@@ -222,6 +229,7 @@ func pageArgs(c *gin.Context) (int, int, error) {
 	}
 	return limit, offset, nil
 }
+
 func body(c *gin.Context, op string) (map[string]json.RawMessage, error) {
 	if strings.HasPrefix(op, "delete_") || op == "leave" {
 		return map[string]json.RawMessage{}, nil

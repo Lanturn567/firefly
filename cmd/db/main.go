@@ -2,11 +2,12 @@ package main
 
 import (
 	"context"
-	"github.com/Lanturn567/firefly/migrations"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"log"
 	"os"
 	"time"
+
+	"github.com/Lanturn567/firefly/migrations"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func main() {

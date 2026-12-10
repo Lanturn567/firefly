@@ -13,7 +13,7 @@ Anyone with access can choose any test user. Do not expose the server through a
 public interface/tunnel or use real personal or financial data.
 
 The implementation is on `v1/shared-expense-core`; `main` remains unchanged pending
-review. See [implementation checkpoints](docs/IMPLEMENTATION.md),
+review. See [architecture and development](docs/IMPLEMENTATION.md),
 [API contract](docs/API.md), and [constraint enforcement](docs/CONSTRAINTS.md).
 
 ## Features

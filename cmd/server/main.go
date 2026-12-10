@@ -3,8 +3,6 @@ package main
 import (
 	"context"
 	"errors"
-	"github.com/Lanturn567/firefly/internal/app"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"log"
 	"net/http"
 	"os"
@@ -12,6 +10,9 @@ import (
 	"strconv"
 	"syscall"
 	"time"
+
+	"github.com/Lanturn567/firefly/internal/app"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func main() {

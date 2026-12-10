@@ -5,10 +5,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"time"
+
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
-	"time"
 )
 
 func document(ctx context.Context, tx pgx.Tx, kind, g, id string) ([]byte, error) {
@@ -36,6 +37,7 @@ func document(ctx context.Context, tx pgx.Tx, kind, g, id string) ([]byte, error
 	}
 	return data, err
 }
+
 func version(data []byte) int64 {
 	var row struct {
 		Version int64 `json:"version"`
@@ -43,6 +45,7 @@ func version(data []byte) int64 {
 	_ = json.Unmarshal(data, &row)
 	return row.Version
 }
+
 func stringField(data []byte, key string) string {
 	var m map[string]json.RawMessage
 	_ = json.Unmarshal(data, &m)
@@ -50,6 +53,7 @@ func stringField(data []byte, key string) string {
 	_ = json.Unmarshal(m[key], &value)
 	return value
 }
+
 func rawString(m map[string]json.RawMessage, key string) string {
 	var s string
 	_ = json.Unmarshal(m[key], &s)
@@ -184,6 +188,7 @@ func (s *Server) write(op string) gin.HandlerFunc {
 		c.Data(out.Status, "application/json", out.Data)
 	}
 }
+
 func (s *Server) mutate(c *gin.Context, tx pgx.Tx, op string, m map[string]json.RawMessage) (result, error) {
 	out := result{Status: 200}
 	ctx := c.Request.Context()

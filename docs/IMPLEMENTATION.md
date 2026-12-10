@@ -1,4 +1,4 @@
-# V1 implementation checkpoints
+# V1 architecture and development
 
 1. Bootstrap Go/Gin, local PostgreSQL and CI.
 2. Seven-table composite-key schema, migration runner and seeded identities.
@@ -15,18 +15,21 @@ Money is positive integer SGD cents. PostgreSQL owns atomicity; Go starts/commit
 transaction and retries serialization failures. SQL functions group multi-statement
 operations; triggers enforce final stored-data invariants at commit.
 
-The cloud workspace cannot access the user's Desktop. Direct Git transport and
-package-download hosts are blocked, so GitHub's connector publishes the branch.
-Local Go/PostgreSQL execution is unavailable; CI is the executable verification route.
-Do not interpret static inspection as a passing build or integration test.
-
 ## Review and release tracking
 
 Firefly issue #1 tracks database/functions/integrity, #2 tracks REST/permissions,
 and #3 tracks browser verification and the alpha release. Issues #4 and #5 retain
 the deliberately deferred authentication, invitations and audit work.
 
-Implementation differences from the PDF are deliberate: final-state SQL checks
-share one group-scanning function for readability; membership/allocation triggers
+Final-state SQL checks share one group-scanning function; membership/allocation triggers
 advance parent versions automatically. The browser accepts dollar input but sends
 integer cents. No background refresh is introduced.
+
+## Code style
+
+Use two-space indentation for JavaScript, HTML, CSS and JSON, and `gofmt` for Go.
+Keep statements on separate lines and use blank lines between functions. Comments
+should explain domain rules or non-obvious decisions.
+
+Applied SQL migrations are immutable: the migration runner verifies their checksums.
+Do not reformat or edit an existing migration; put database changes in a new migration.

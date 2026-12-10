@@ -1,10 +1,11 @@
 package app
 
 import (
-	"github.com/Lanturn567/firefly/web"
-	"github.com/gin-gonic/gin"
 	"html/template"
 	"net/http"
+
+	"github.com/Lanturn567/firefly/web"
+	"github.com/gin-gonic/gin"
 )
 
 func (s *Server) mountPages(r *gin.Engine) {
