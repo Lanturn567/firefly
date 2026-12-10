@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:17
@@ -28,13 +28,14 @@ jobs:
           go-version: '1.25.x'
           cache: false
       - run: go mod tidy
-      - run: gofmt -w cmd internal migrations web
+      - name: Check Go formatting
+        run: test -z "$(gofmt -l cmd internal migrations web)"
       - run: go vet ./...
       - run: go test -race -count=1 ./...
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --ignore-scripts
+      - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium
       - name: Run browser workflow
         env:
@@ -52,3 +53,23 @@ jobs:
       - name: Export formatted sources and manifests
         if: always()
         run: python3 scripts/export_ci.py
+
+  prerelease:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/v1/shared-expense-core' && contains(github.event.head_commit.message, '[release]')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tag verified alpha and publish prerelease notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git tag -a v0.1.0-alpha.1 "$GITHUB_SHA" -m 'Firefly local-only alpha; verified Go, PostgreSQL and Chromium workflows'
+          git push origin refs/tags/v0.1.0-alpha.1
+          gh release create v0.1.0-alpha.1 --verify-tag --prerelease --latest=false --title 'Firefly v0.1.0-alpha.1' --notes-file docs/RELEASE-v0.1.0-alpha.1.md
