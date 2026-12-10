@@ -1,0 +1,34 @@
+name: V1 verification
+on:
+  push:
+    branches: [main, 'v1/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: firefly
+          POSTGRES_PASSWORD: firefly_local
+          POSTGRES_DB: firefly_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U spw -d firefly_test"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://firefly:firefly_local@127.0.0.1:5432/firefly_test?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache: false
+      - run: go mod tidy
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+      - name: Dependency checksum output
+        run: cat go.sum
