@@ -6,7 +6,7 @@ const money = value => {const n = BigInt(value); const a = n < 0n ? -n : n; retu
 function cents(value) {if (!/^\d+(\.\d{1,2})?$/.test(value.trim())) throw Error('Use a positive amount with at most two decimal places.'); const [a,b=''] = value.trim().split('.'); const n=BigInt(a)*100n+BigInt(b.padEnd(2,'0')); if(n<=0n||n>9000000000000n)throw Error('Amount is outside the supported range.'); return Number(n);}
 const decimal = n => (Number(n)/100).toFixed(2);
 const localDate = value => {const d = value ? new Date(value) : new Date(); return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,16);};
-function notice(text,error=false){$('notice').hidden=false;$('notice').textContent=text;$('notice').className=error?'error':'';}
+function notice(text,error=false){const dialog=document.querySelector('dialog[open]');if(dialog){let alert=dialog.querySelector('.form-error');if(!alert){alert=node('p',undefined,'form-error');alert.setAttribute('role','alert');dialog.prepend(alert);}alert.textContent=error?text:'';}$('notice').hidden=false;$('notice').textContent=text;$('notice').className=error?'error':'';}
 function saved(){state.stale=true;notice('Saved. This screen is now stale — choose Refresh data to see current lists and balances.');}
 async function api(path,method='GET',data,tag){
  const headers={};if(state.actor)headers['X-Dev-User-ID']=state.actor;if(data!==undefined)headers['Content-Type']='application/json';if(tag)headers['If-Match']=`"${tag}"`;
@@ -67,9 +67,9 @@ function openExpense(record){
  state.editing=record||null;const f=$('expense-form');f.reset();$('expense-title').textContent=record?'Edit expense':'New expense';f.elements.description.value=record?.description||'';f.elements.amount.value=record?decimal(record.amount_minor):'';f.elements.occurred.value=localDate(record?.occurred_at);f.elements.mode.value=record?'exact':'equal';$('payer-rows').replaceChildren();$('share-rows').replaceChildren();
  for(const x of record?.payers||[{user_id:state.actor,amount_minor:0}])allocationRow('payer-rows',x);
  for(const x of record?.shares||state.members.filter(m=>m.status==='active').map(m=>({user_id:m.user_id,amount_minor:0})))allocationRow('share-rows',x);
- $('expense-dialog').showModal();
+ $('expense-dialog').querySelector('.form-error')?.remove();$('expense-dialog').showModal();
 }
-function openSettlement(record){state.editing=record||null;const f=$('settlement-form');f.reset();$('settlement-title').textContent=record?'Edit repayment':'Record repayment';selectUsers(f.elements.from_user_id,record?.from_user_id||state.actor);selectUsers(f.elements.to_user_id,record?.to_user_id||state.members.find(m=>m.status==='active'&&m.user_id!==state.actor)?.user_id);f.elements.amount.value=record?decimal(record.amount_minor):'';f.elements.occurred.value=localDate(record?.occurred_at);$('settlement-dialog').showModal();}
+function openSettlement(record){state.editing=record||null;const f=$('settlement-form');f.reset();$('settlement-title').textContent=record?'Edit repayment':'Record repayment';selectUsers(f.elements.from_user_id,record?.from_user_id||state.actor);selectUsers(f.elements.to_user_id,record?.to_user_id||state.members.find(m=>m.status==='active'&&m.user_id!==state.actor)?.user_id);f.elements.amount.value=record?decimal(record.amount_minor):'';f.elements.occurred.value=localDate(record?.occurred_at);$('settlement-dialog').querySelector('.form-error')?.remove();$('settlement-dialog').showModal();}
 form('create-group',async d=>{const g=await api('/groups','POST',{name:d.get('name')});state.pendingGroup=g.id;$('create-group').reset();saved();});
 form('add-member',async d=>{await api(base()+'/members','POST',{user_id:d.get('user_id')});saved();});
 form('expense-form',async d=>{

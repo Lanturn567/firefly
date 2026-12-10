@@ -19,3 +19,14 @@ The cloud workspace cannot access the user's Desktop. Direct Git transport and
 package-download hosts are blocked, so GitHub's connector publishes the branch.
 Local Go/PostgreSQL execution is unavailable; CI is the executable verification route.
 Do not interpret static inspection as a passing build or integration test.
+
+## Review and release tracking
+
+Firefly issue #1 tracks database/functions/integrity, #2 tracks REST/permissions,
+and #3 tracks browser verification and the alpha release. Issues #4 and #5 retain
+the deliberately deferred authentication, invitations and audit work.
+
+Implementation differences from the PDF are deliberate: final-state SQL checks
+share one group-scanning function for readability; membership/allocation triggers
+advance parent versions automatically. The browser accepts dollar input but sends
+integer cents. No background refresh is introduced.
