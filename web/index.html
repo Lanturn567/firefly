@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{.Title}} · Shared expenses</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+
+<body>
+  <header><a class="brand" href="/">✦ Firefly</a><span class="tagline">A little light on who owes
+      what.</span><span class="pill">LOCAL ALPHA</span></header>
+  <div class="devbar"><strong>Development identity — not a login.</strong> Anyone here can select
+    any seeded user. Use test data only. <label>Viewing as <select id="actor"
+        aria-label="Development user"></select></label></div>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+  <main>
+    <section id="landing" class="hero">
+      <div><span class="eyebrow">SHARED MOMENTS. CLEAR BALANCES.</span>
+        <h1>Keep the memories.<br>Split the expenses.</h1>
+        <p>Track group spending, divide the cost, and record repayments. No money moves through
+          Firefly.</p><a class="button" href="/app">Open local dashboard →</a>
+      </div>
+      <div class="hero-card"><span class="eyebrow">THE DINNER TABLE</span>
+        <h2>One bill.<br>Everyone’s fair share.</h2>
+        <p>Alice pays $90. Bob pays $30.<br>Three friends share $40 each.</p>
+        <hr>
+        <p>Alice receives <strong>$50</strong><br>Bob owes <strong>$10</strong><br>Carol owes
+          <strong>$40</strong></p>
+      </div>
+    </section>
+    <section id="dashboard" hidden>
+      <div class="pagehead">
+        <div><span class="eyebrow">YOUR SHARED EXPENSES</span>
+          <h1>Dashboard</h1>
+        </div><button id="refresh">Refresh data ↻</button>
+      </div>
+      <p class="muted">This screen is a snapshot. After saving, choose Refresh to update lists and
+        balances.</p>
+      <div class="workspace">
+        <aside>
+          <h2>Your groups</h2>
+          <div id="group-list"></div>
+          <form id="create-group"><label>New group<input name="name" required maxlength="120"
+                placeholder="Weekend adventures"></label><button>Create group</button></form>
+        </aside>
+        <div id="empty" class="empty">
+          <h2>A fresh start</h2>
+          <p>Create a group or select one to begin sharing expenses.</p>
+        </div>
+        <section id="group-view" hidden>
+          <div class="grouphead">
+            <div><span id="group-state" class="eyebrow"></span>
+              <h2 id="group-name"></h2>
+            </div>
+            <div id="group-tools"></div>
+          </div>
+          <section class="card">
+            <h3>Balances <span class="muted">SGD</span></h3>
+            <p class="muted">Positive: should receive. Negative: owes.</p>
+            <div id="balances" class="balance-grid"></div>
+          </section>
+          <section class="card">
+            <div class="sectionhead">
+              <h3>Members</h3>
+            </div>
+            <div id="members"></div>
+            <form id="add-member" class="inline"><label>Add a seeded user<select name="user_id"
+                  id="add-user"></select></label><button>Add member</button></form>
+          </section>
+          <div class="columns">
+            <section class="card">
+              <div class="sectionhead">
+                <h3>Expenses</h3><button id="new-expense">+ Expense</button>
+              </div>
+              <div id="expenses"></div>
+            </section>
+            <section class="card">
+              <div class="sectionhead">
+                <h3>Repayments</h3><button id="new-settlement">+ Repayment</button>
+              </div>
+              <p class="muted">Record money already paid outside Firefly.</p>
+              <div id="settlements"></div>
+            </section>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <dialog id="expense-dialog">
+    <form id="expense-form">
+      <h2 id="expense-title">New expense</h2><label>Description<input name="description"
+          maxlength="500" required></label>
+      <div class="columns"><label>Total (SGD)<input name="amount" inputmode="decimal" required
+            placeholder="120.00"></label><label>When<input name="occurred" type="datetime-local"
+            required></label></div>
+      <h3>Who paid?</h3>
+      <div id="payer-rows"></div><button type="button" id="add-payer" class="secondary">+
+        Payer</button>
+      <h3>Who shares the cost?</h3><label>Split method<select name="mode">
+          <option value="equal">Equal shares</option>
+          <option value="exact">Exact amounts</option>
+        </select></label>
+      <div id="share-rows"></div><button type="button" id="add-share" class="secondary">+
+        Participant</button>
+      <div class="actions"><button type="button" data-close="expense-dialog"
+          class="secondary">Cancel</button><button>Save expense</button></div>
+    </form>
+  </dialog>
+  <dialog id="settlement-dialog">
+    <form id="settlement-form">
+      <h2 id="settlement-title">Record repayment</h2><label>From<select
+          name="from_user_id"></select></label><label>To<select name="to_user_id"></select></label>
+      <div class="columns"><label>Amount (SGD)<input name="amount" inputmode="decimal"
+            required></label><label>When<input type="datetime-local" name="occurred"
+            required></label></div>
+      <p class="muted">Overpayments are allowed and can reverse a balance.</p>
+      <div class="actions"><button type="button" data-close="settlement-dialog"
+          class="secondary">Cancel</button><button>Save repayment</button></div>
+    </form>
+  </dialog>
+  <footer>Firefly V1 · Go + Gin + PostgreSQL · Local test data only</footer>
+</body>
+
+</html>

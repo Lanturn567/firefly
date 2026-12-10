@@ -1,0 +1,75 @@
+name: V1 verification
+on:
+  push:
+    branches: [main, 'v1/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: firefly
+          POSTGRES_PASSWORD: firefly_local
+          POSTGRES_DB: firefly_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U spw -d firefly_test"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://firefly:firefly_local@127.0.0.1:5432/firefly_test?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache: false
+      - name: Verify Go dependency manifests
+        run: |
+          go mod tidy
+          git diff --exit-code -- go.mod go.sum
+      - name: Check Go formatting
+        run: test -z "$(gofmt -l cmd internal migrations web)"
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - name: Run browser workflow
+        env:
+          DATABASE_URL: postgres://firefly:firefly_local@127.0.0.1:5432/firefly_test?sslmode=disable
+          DEV_MODE: 'true'
+        run: |
+          go run ./cmd/db migrate
+          go run ./cmd/db seed
+          go build -o /tmp/firefly ./cmd/server
+          /tmp/firefly > /tmp/firefly.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          for attempt in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/healthz && break || sleep 1; done
+          npm run test:e2e
+
+  prerelease:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/v1/shared-expense-core' && contains(github.event.head_commit.message, '[release]')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tag verified alpha and publish prerelease notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git tag -a v0.1.0-alpha.1 "$GITHUB_SHA" -m 'Firefly local-only alpha; verified Go, PostgreSQL and Chromium workflows'
+          git push origin refs/tags/v0.1.0-alpha.1
+          gh release create v0.1.0-alpha.1 --verify-tag --prerelease --latest=false --title 'Firefly v0.1.0-alpha.1' --notes-file docs/RELEASE-v0.1.0-alpha.1.md
